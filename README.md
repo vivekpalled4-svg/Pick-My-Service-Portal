@@ -34,8 +34,8 @@ Pick My Service Portal simplifies the process of booking various services. Custo
 ## 🛠️ Technologies Used
 
 **Frontend**
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
 
 **Backend**
