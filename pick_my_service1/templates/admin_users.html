@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+        
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: #0f172a; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background: rgba(255,255,255,0.04); border-right: 1px solid rgba(255,255,255,0.08); padding: 20px 0; display: flex; flex-direction: column; z-index: 10; backdrop-filter: blur(10px); }
+        .logo-section { padding: 0 20px 20px; font-size: 22px; font-weight: 900; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .logo-section i { color: #f59e0b; font-size: 26px; }
+        .admin-badge { background: #ef4444; color: white; font-size: 11px; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-item { padding: 12px 25px; color: #94a3b8; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; position: relative; transition: 0.3s; margin: 2px 10px; border-radius: 10px; }
+        .nav-item i { width: 20px; text-align: center; font-size: 18px; }
+        .nav-item:hover, .nav-item.active { background: rgba(245,158,11,0.1); color: #f59e0b; }
+        .nav-item.active { background: #f59e0b; color: #0f172a; }
+        .nav-item.active i { color: #0f172a; }
+        .logout { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); color: #ef4444; border-radius: 0; margin: auto 0 0 0; padding: 20px 25px; }
+        .logout:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 800; color: #fff; }
+
+        .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); backdrop-filter: blur(10px); }
+        
+        /* --- SEARCH --- */
+        .search-container { background: rgba(0,0,0,0.2); border-radius: 15px; padding: 12px 20px; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .search-container input { background: transparent; border: none; outline: none; color: white; width: 100%; font-family: 'Poppins'; font-size: 15px; }
+        .search-container i { color: #64748b; }
+
+        /* --- TABLE --- */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid rgba(255,255,255,0.08); color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; color: #cbd5e1; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 35px; height: 35px; border-radius: 50%; background: #3b82f6; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 14px; text-transform: uppercase; }
+        
+        .role-badge { background: rgba(59, 130, 246, 0.1); color: #60a5fa; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; border: 1px solid rgba(59, 130, 246, 0.2); }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-section"><i class="fa-solid fa-car-side"></i> PMS <span class="admin-badge">Admin</span></div>
+        <a href="/admin_dashboard" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+        <a href="/manage_bookings" class="nav-item"><i class="fa-solid fa-clipboard-list"></i> Manage Bookings</a>
+        <a href="/manage_pickup" class="nav-item"><i class="fa-solid fa-truck-pickup"></i> Manage Pickup</a>
+        <a href="/admin_services" class="nav-item"><i class="fa-solid fa-wrench"></i> Service Types</a>
+        <a href="/customer_history" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Customer History</a>
+        <a href="/admin_users" class="nav-item active"><i class="fa-solid fa-users"></i> Manage Users</a>
+        <a href="/admin_feedback" class="nav-item"><i class="fa-solid fa-comments"></i> User Feedback</a>
+        <a href="/logout" class="nav-item logout"><i class="fa-solid fa-power-off"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <h1>User Management</h1>
+        </div>
+
+        <div class="card">
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="userSearch" onkeyup="filterUsers()" placeholder="Search users by name, email or phone...">
+            </div>
+
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Security Question</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <div class="avatar" style="background-color: hsl({{ range(0, 360) | random }}, 60%, 50%);">{{ u.username[0] }}</div>
+                                <strong>{{ u.username }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ u.email or 'N/A' }}</td>
+                        <td>{{ u.phone or 'N/A' }}</td>
+                        <td style="font-size: 12px; color: #94a3b8;">{{ u.security_question or 'Not Set' }}</td>
+                        <td><span class="role-badge">Customer</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        function filterUsers() {
+            let input = document.getElementById("userSearch").value.toLowerCase();
+            let rows = document.getElementById("userTable").getElementsByTagName("tr");
+            for (let i = 1; i < rows.length; i++) {
+                let text = rows[i].innerText.toLowerCase();
+                rows[i].style.display = text.includes(input) ? "" : "none";
+            }
+        }
+    </script>
+</body>
+</html>

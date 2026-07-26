@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Pick My Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+
+        /* --- HEADER --- */
+        .header {
+            background-color: #0f172a;
+            background-image: url("{{ url_for('static', filename='header_bg.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+        .logo-text { font-size: 24px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+        .logo-text i { color: #f59e0b; font-size: 28px; }
+        .customer-pill { background-color: #f59e0b; color: #0f172a; font-size: 14px; font-weight: 700; padding: 5px 15px; border-radius: 20px; margin-top: 5px; display: inline-block; }
+        .header-icons { display: flex; align-items: center; gap: 20px; font-size: 20px; }
+        .profile-icon { font-size: 30px; }
+
+        /* --- MAIN LAYOUT --- */
+        .main-container { display: flex; padding: 20px 40px; gap: 30px; max-width: 1300px; margin: 0 auto; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); width: 250px; border-radius: 20px; padding: 20px 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); height: fit-content; }
+        .nav-item { display: flex; align-items: center; gap: 15px; padding: 12px 20px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 10px; margin-bottom: 5px; transition: 0.3s; }
+        .nav-item i { font-size: 18px; width: 20px; text-align: center; }
+        .nav-item:hover { background-color: rgba(245,158,11,0.08); color: #f59e0b; }
+        .nav-item.active { background-color: #f59e0b; color: #0f172a; }
+        .nav-item.logout { color: #ef4444; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; border-radius: 0; }
+
+        /* --- CONTENT --- */
+        .content { flex: 1; }
+
+        /* --- PROFILE CARD --- */
+        .profile-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 30px 35px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(245,158,11,0.15);
+            border: 3px solid rgba(245,158,11,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #f59e0b;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .profile-name-block h2 {
+            margin: 0 0 6px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #f1f5f9;
+        }
+
+        .profile-body { padding: 25px 30px 35px; }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 25px 0 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title:first-of-type { margin-top: 0; }
+        .section-title i { color: #f59e0b; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .info-grid.single { grid-template-columns: 1fr; }
+
+        .info-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            padding: 12px 16px;
+            background: transparent;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-value i { color: #f59e0b; font-size: 0.85rem; }
+
+        .info-value.not-set {
+            color: #64748b;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .badge-member {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245,158,11,0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245,158,11,0.3);
+            border-radius: 8px;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div>
+            <div class="logo-text"><i class="fa-solid fa-car-side"></i> Pick My Service</div>
+            <div class="customer-pill">My Profile</div>
+        </div>
+        <div class="header-icons">
+            <i class="fa-solid fa-circle-user profile-icon"></i>
+            <span style="font-size: 16px; font-weight: 600;">{{ session.get('username', 'User') }}</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+
+        <aside class="sidebar">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/book" class="nav-item"><i class="fa-solid fa-calendar-check"></i> Book Service</a>
+            <a href="/pickup_history" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Pickup Details</a>
+            <a href="/my_bookings" class="nav-item"><i class="fa-solid fa-clipboard-list"></i> My Bookings</a>
+            <a href="/profile" class="nav-item active"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="/service_history" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+            <a href="/payments" class="nav-item"><i class="fa-solid fa-credit-card"></i> Payments</a>
+            <a href="/track_shop" class="nav-item"><i class="fa-solid fa-map-location-dot"></i> Track Shop</a>
+            <a href="javascript:void(0)" class="nav-item" onclick="this.innerHTML='099808 45848'"><i class="fa-solid fa-envelope"></i> Contact Us</a>
+            <a href="/logout" class="nav-item logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </aside>
+
+        <main class="content">
+            <div class="profile-card">
+
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        {{ user.username[0].upper() if user.username else 'U' }}
+                    </div>
+                    <div class="profile-name-block">
+                        <h2>{{ user.username }}</h2>
+                        <span class="badge-member"><i class="fa-solid fa-shield-check"></i> Verified Member</span>
+                    </div>
+                </div>
+
+                <div class="profile-body">
+
+                    <!-- Personal Information -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-id-card"></i> Personal Information
+                    </div>
+                    <div class="info-grid single">
+                        <div class="info-group">
+                            <span class="info-label">Username</span>
+                            <div class="info-value">
+                                <i class="fa-solid fa-user"></i>
+                                {{ user.username or 'Not provided' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-address-book"></i> Contact Information
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-group">
+                            <span class="info-label">Email Address</span>
+                            <div class="info-value {% if not user.email %}not-set{% endif %}">
+                                <i class="fa-solid fa-envelope"></i>
+                                {{ user.email if user.email else 'Not provided' }}
+                            </div>
+                        </div>
+                        <div class="info-group">
+                            <span class="info-label">Phone Number</span>
+                            {% set phone = user.phone if user.phone else '' %}
+                            {% set is_phone = phone and '@' not in phone and phone | length > 0 %}
+                            <div class="info-value {% if not is_phone %}not-set{% endif %}">
+                                <i class="fa-solid fa-phone"></i>
+                                {% if is_phone %}
+                                    {{ phone }}
+                                {% else %}
+                                    Not provided
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Information -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-shield-halved"></i> Security Information
+                    </div>
+                    <div class="info-grid single">
+                        <div class="info-group">
+                            <span class="info-label">Security Question</span>
+                            <div class="info-value {% if not user.security_question %}not-set{% endif %}">
+                                <i class="fa-solid fa-circle-question"></i>
+                                {{ user.security_question if user.security_question else 'Not set' }}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pick My Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+        
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+
+        /* --- HEADER --- */
+        .header { background-color: #0f172a; background-image: url("{{ url_for('static', filename='header_bg.jpg') }}"); background-size: cover; background-position: center; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+        .logo-text { font-size: 24px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 10px;}
+        .logo-text i { color: #f59e0b; font-size: 28px; }
+        .customer-pill { background-color: #f59e0b; color: #0f172a; font-size: 14px; font-weight: 700; padding: 5px 15px; border-radius: 20px; margin-top: 5px; display: inline-block; }
+        .header-icons { display: flex; align-items: center; gap: 20px; font-size: 20px; }
+        .profile-icon { font-size: 30px; cursor: pointer; }
+
+        /* --- MAIN LAYOUT --- */
+        .main-container { display: flex; padding: 20px 40px; gap: 30px; max-width: 1300px; margin: 0 auto; }
+
+        .sidebar { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); width: 250px; border-radius: 20px; padding: 20px 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); height: fit-content; }
+        .nav-item { display: flex; align-items: center; gap: 15px; padding: 12px 20px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 10px; margin-bottom: 5px; transition: 0.3s; }
+        .nav-item i { font-size: 18px; width: 20px; text-align: center; }
+        .nav-item:hover { background-color: rgba(245,158,11,0.08); color: #f59e0b; }
+        .nav-item.active { background-color: #f59e0b; color: #0f172a; }
+        .nav-item.logout { color: #ef4444; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; border-radius: 0; }
+
+        .content { flex: 1; }
+        .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid rgba(255,255,255,0.08); color: #64748b; font-size: 12px; text-transform: uppercase; font-weight: 700; }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; vertical-align: middle; color: #cbd5e1; }
+
+        .detail-text { font-size: 12px; color: #94a3b8; margin-top: 4px; display: block; }
+        
+        /* Payment Status Badges */
+        .status-success { background: rgba(16, 185, 129, 0.1); color: #34d399; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3); display: inline-block;}
+        .status-pending { background: rgba(245, 158, 11, 0.1); color: #fbbf24; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid rgba(245, 158, 11, 0.3); display: inline-block;}
+
+        /* Action Buttons */
+        .btn-cash { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 8px; color: #cbd5e1; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+        .btn-cash:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: white; }
+        
+        .btn-online { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; padding: 8px 12px; border-radius: 8px; color: white; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3); }
+        .btn-online:hover { background: linear-gradient(135deg, #0284c7, #1d4ed8); transform: translateY(-1px); box-shadow: 0 6px 15px rgba(14, 165, 233, 0.4); }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px); justify-content: center; align-items: center; }
+        .modal-content { background-color: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; width: 350px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); position: relative; animation: modalIn 0.3s ease-out forwards; }
+        @keyframes modalIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .close-btn { position: absolute; right: 20px; top: 15px; font-size: 24px; color: #94a3b8; cursor: pointer; transition: 0.2s; }
+        .close-btn:hover { color: #f87171; }
+        
+        #qrcode { margin: 25px auto; padding: 15px; background: white; border-radius: 10px; display: inline-block; border: 1px solid rgba(255,255,255,0.1); }
+        
+        .modal h3 { margin: 0 0 10px 0; color: #f1f5f9; }
+        .modal p { color: #94a3b8; font-size: 14px; margin-top: 0; }
+        
+        .modal-amount { font-size: 28px; font-weight: 800; color: #34d399; margin: 15px 0; }
+        
+        .btn-confirm-pay { background: linear-gradient(135deg, #10b981, #059669); border: none; width: 100%; padding: 12px; border-radius: 10px; color: white; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 10px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); }
+        .btn-confirm-pay:hover { background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4); transform: translateY(-1px); }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-text"><i class="fa-solid fa-car-side"></i> Pick My Service</div>
+        <div class="header-icons">
+            <i class="fa-solid fa-circle-user profile-icon"></i>
+            <span style="font-size: 16px; font-weight: 600;">{{ session.get('username') }}</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/book" class="nav-item"><i class="fa-solid fa-calendar-check"></i> Book Service</a>
+            <a href="/pickup_history" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Pickup Details</a>
+            <a href="/my_bookings" class="nav-item"><i class="fa-solid fa-clipboard-list"></i> My Bookings</a>
+            <a href="/profile" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="/service_history" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+            <a href="/payments" class="nav-item active"><i class="fa-solid fa-credit-card"></i> Payments</a>
+            <a href="/track_shop" class="nav-item"><i class="fa-solid fa-map-location-dot"></i> Track Shop</a>
+            <a href="javascript:void(0)" class="nav-item" onclick="this.innerHTML='099808 45848'"><i class="fa-solid fa-envelope"></i> Contact Us</a>
+            <a href="/logout" class="nav-item logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="card">
+                <h2 style="margin:0; color: #f1f5f9;"><i class="fa-solid fa-wallet" style="color: #f59e0b;"></i> Payment History</h2>
+                <p style="color:#94a3b8; font-size: 14px;">View your past bills and payment status.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Service Details</th>
+                            <th>Amount (₹)</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if payments %}
+                            {% for p in payments %}
+                            <tr>
+                                <td>
+                                    <strong style="color:#f1f5f9;">#INV-{{ p.id }}</strong>
+                                    <span class="detail-text">{{ (p.delivery_time | string).split(' ')[0] if p.delivery_time else '' }}</span>
+                                </td>
+                                <td>
+                                    <strong style="color:#f1f5f9;">{{ p.service_type }}</strong>
+                                    <span class="detail-text">{{ p.vehicle_model }}</span>
+                                </td>
+                                <td>
+                                    <strong style="font-size: 16px; color: #10b981;">₹{{ p.final_amount }}</strong>
+                                </td>
+                                <td>
+                                    {% if p.user_payment_choice == 'UPI' or p.user_payment_choice == 'Online' %}
+                                        <span style="color: #38bdf8; font-weight: 600;"><i class="fa-solid fa-mobile-screen"></i> Online / UPI</span>
+                                    {% elif p.user_payment_choice == 'Cash' %}
+                                        <span style="color: #94a3b8; font-weight: 600;"><i class="fa-solid fa-money-bill-wave"></i> Cash</span>
+                                    {% else %}
+                                        <span style="color: #64748b; font-style: italic;">Not Selected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if p.payment_status == 'Success' %}
+                                        <span class="status-success"><i class="fa-solid fa-check"></i> Paid</span>
+                                    {% else %}
+                                        <span class="status-pending"><i class="fa-solid fa-clock"></i> Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if p.payment_status == 'Pending' %}
+                                        {% if p.user_payment_choice == 'Cash' %}
+                                            <span style="color:#94a3b8; font-size:12px;">Wait for Admin</span>
+                                        {% elif p.user_payment_choice == 'Online' or p.user_payment_choice == 'UPI' %}
+                                            <span style="color:#94a3b8; font-size:12px;">Verifying...</span>
+                                        {% else %}
+                                            <div style="display:flex; gap:8px;">
+                                                <form action="/update_payment_choice" method="POST" style="margin:0;">
+                                                    <input type="hidden" name="booking_id" value="{{ p.id }}">
+                                                    <input type="hidden" name="choice" value="Cash">
+                                                    <button type="submit" class="btn-cash"><i class="fa-solid fa-money-bill"></i> Cash</button>
+                                                </form>
+                                                <button type="button" class="btn-online" onclick="openQRModal('{{ p.id }}', '{{ p.final_amount }}')">
+                                                    <i class="fa-solid fa-qrcode"></i> Online
+                                                </button>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <span style="color:#10b981; font-size:14px;"><i class="fa-solid fa-check-circle"></i> Complete</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                    <i class="fa-solid fa-receipt" style="font-size: 30px; margin-bottom: 10px; color: #64748b;"></i><br>
+                                    No payment history found.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3>Scan & Pay</h3>
+            <p>Use PhonePe, Google Pay, or Paytm</p>
+            
+            <div id="qrcode"></div>
+            
+            <div class="modal-amount" id="modalAmountDisplay">₹0</div>
+            <p style="font-size:12px; color:#94a3b8;"><i class="fa-solid fa-shield-halved"></i> Secure UPI Payment</p>
+            
+            <form action="/update_payment_choice" method="POST" style="margin-top: 20px;">
+                <input type="hidden" name="booking_id" id="modalBookingId" value="">
+                <input type="hidden" name="choice" value="UPI">
+                <button type="submit" class="btn-confirm-pay"><i class="fa-solid fa-check"></i> Paid</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let qrcodeObj = null;
+
+        function openQRModal(bookingId, amount) {
+            document.getElementById('modalBookingId').value = bookingId;
+            document.getElementById('modalAmountDisplay').innerText = "₹" + amount;
+            
+            // Generate UPI String (Standard UPI format)
+            // pa = pay address (admin's UPI ID)
+            // pn = payee name
+            // am = amount
+            let upiString = `upi://pay?pa=admin@upi&pn=Pick%20My%20Service&am=${amount}&cu=INR`;
+            
+            // Clear previous QR code if any
+            document.getElementById('qrcode').innerHTML = "";
+            
+            // Generate new QR code
+            qrcodeObj = new QRCode(document.getElementById('qrcode'), {
+                text: upiString,
+                width: 180,
+                height: 180,
+                colorDark : "#0f172a",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+            
+            document.getElementById('qrModal').style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById('qrModal').style.display = "none";
+        }
+
+        // Close modal if clicked outside
+        window.onclick = function(event) {
+            let modal = document.getElementById('qrModal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

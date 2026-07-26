@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Messages - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+        
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: #0f172a; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background: rgba(255,255,255,0.04); border-right: 1px solid rgba(255,255,255,0.08); padding: 20px 0; display: flex; flex-direction: column; z-index: 10; backdrop-filter: blur(10px); }
+        .logo-section { padding: 0 20px 20px; font-size: 22px; font-weight: 900; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .logo-section i { color: #f59e0b; font-size: 26px; }
+        .admin-badge { background: #ef4444; color: white; font-size: 11px; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-item { padding: 12px 25px; color: #94a3b8; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; position: relative; transition: 0.3s; margin: 2px 10px; border-radius: 10px; }
+        .nav-item i { width: 20px; text-align: center; font-size: 18px; }
+        .nav-item:hover, .nav-item.active { background: rgba(245,158,11,0.1); color: #f59e0b; }
+        .nav-item.active { background: #f59e0b; color: #0f172a; }
+        .nav-item.active i { color: #0f172a; }
+        .logout { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); color: #ef4444; border-radius: 0; margin: auto 0 0 0; padding: 20px 25px; }
+        .logout:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 30px; }
+
+        .feedback-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .feedback-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 25px; position: relative; transition: 0.3s; backdrop-filter: blur(10px); }
+        .feedback-card:hover { transform: translateY(-5px); border-color: #f59e0b; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+        .user-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .user-avatar { width: 45px; height: 45px; background: rgba(245,158,11,0.15); border: 2px solid rgba(245,158,11,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #f59e0b; font-weight: 800; text-transform: uppercase; }
+        .user-meta strong { display: block; font-size: 16px; color: #fff; }
+        .user-meta small { color: #64748b; font-size: 11px; font-weight: 600; }
+
+        .stars { color: #f59e0b; font-size: 14px; margin-bottom: 12px; }
+        .message { color: #cbd5e1; font-size: 14px; line-height: 1.6; font-style: italic; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; border-left: 4px solid #f59e0b; }
+
+        .new-tag { position: absolute; top: 20px; right: 20px; background: #ef4444; color: white; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-section"><i class="fa-solid fa-car-side"></i> PMS <span class="admin-badge">Admin</span></div>
+        <a href="/admin_dashboard" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+        <a href="/manage_bookings" class="nav-item"><i class="fa-solid fa-clipboard-list"></i> Manage Bookings</a>
+        <a href="/manage_pickup" class="nav-item"><i class="fa-solid fa-truck-pickup"></i> Manage Pickup</a>
+        <a href="/admin_services" class="nav-item"><i class="fa-solid fa-wrench"></i> Service Types</a>
+        <a href="/customer_history" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Customer History</a>
+        <a href="/admin_users" class="nav-item"><i class="fa-solid fa-users"></i> Manage Users</a>
+        <a href="/admin_feedback" class="nav-item active"><i class="fa-solid fa-envelope-open-text"></i> Customer Messages</a>
+        <a href="/logout" class="nav-item logout"><i class="fa-solid fa-power-off"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+        <h1>Customer Inquiries</h1>
+
+        <div class="feedback-grid">
+            {% for f in feedbacks %}
+            <div class="feedback-card">
+                {% if f.is_read == 0 %}
+                    <span class="new-tag">New</span>
+                {% endif %}
+                
+                <div class="user-header">
+                    <div class="user-avatar">{{ f.username[0] }}</div>
+                    <div class="user-meta">
+                        <strong>{{ f.username }}</strong>
+                        <small><i class="fa-solid fa-clock"></i> {{ f.created_at }}</small>
+                    </div>
+                </div>
+                
+                <!-- Stars hidden for Contact mode -->
+                
+                <div class="message">
+                    "{{ f.message }}"
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; color: #64748b; padding: 60px;">
+                <i class="fa-solid fa-comment-slash" style="font-size: 50px; margin-bottom: 20px; display: block; opacity: 0.5;"></i>
+                <h3>No customer messages recorded yet.</h3>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+</html>

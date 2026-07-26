@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Bookings - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+        
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: #0f172a; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background: rgba(255,255,255,0.04); border-right: 1px solid rgba(255,255,255,0.08); padding: 20px 0; display: flex; flex-direction: column; z-index: 10; backdrop-filter: blur(10px); }
+        .logo-section { padding: 0 20px 20px; font-size: 22px; font-weight: 900; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .logo-section i { color: #f59e0b; font-size: 26px; }
+        .admin-badge { background: #ef4444; color: white; font-size: 11px; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-item { padding: 12px 25px; color: #94a3b8; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; position: relative; transition: 0.3s; margin: 2px 10px; border-radius: 10px; }
+        .nav-item i { width: 20px; text-align: center; font-size: 18px; }
+        .nav-item:hover, .nav-item.active { background: rgba(245,158,11,0.1); color: #f59e0b; }
+        .nav-item.active { background: #f59e0b; color: #0f172a; }
+        .nav-item.active i { color: #0f172a; }
+        .logout { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); color: #ef4444; border-radius: 0; margin: auto 0 0 0; padding: 20px 25px; }
+        .logout:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 30px; }
+
+        .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); backdrop-filter: blur(10px); }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; color: #94a3b8; font-size: 13px; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;}
+        input, textarea { width: 100%; padding: 12px 18px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; font-family: 'Poppins'; outline: none; box-sizing: border-box; transition: 0.3s; }
+        input:focus, textarea:focus { border-color: #f59e0b; background: rgba(0,0,0,0.4); }
+        
+        .btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 800; border: none; padding: 14px 25px; border-radius: 12px; cursor: pointer; transition: 0.3s; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 15px rgba(245,158,11,0.3); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,158,11,0.5); }
+        
+        .search-row { display: flex; gap: 15px; align-items: flex-end; }
+        
+        .alert { padding: 18px; border-radius: 12px; margin-bottom: 25px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+        .alert-error { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .alert-success { background: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+
+        .booking-summary { background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 15px; padding: 20px; margin-bottom: 25px; }
+        .summary-item { margin-bottom: 5px; }
+        .summary-item span { color: #94a3b8; font-size: 13px; }
+        .summary-item strong { color: #f1f5f9; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-section"><i class="fa-solid fa-car-side"></i> PMS <span class="admin-badge">Admin</span></div>
+        <a href="/admin_dashboard" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+        <a href="/manage_bookings" class="nav-item active"><i class="fa-solid fa-clipboard-list"></i> Manage Bookings</a>
+        <a href="/manage_pickup" class="nav-item"><i class="fa-solid fa-truck-pickup"></i> Manage Pickup</a>
+        <a href="/admin_services" class="nav-item"><i class="fa-solid fa-wrench"></i> Service Types</a>
+        <a href="/customer_history" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Customer History</a>
+        <a href="/admin_users" class="nav-item"><i class="fa-solid fa-users"></i> Manage Users</a>
+        <a href="/admin_feedback" class="nav-item"><i class="fa-solid fa-comments"></i> User Feedback</a>
+        <a href="/logout" class="nav-item logout"><i class="fa-solid fa-power-off"></i> Logout</a>
+    </aside>
+
+    <div class="main-content">
+        <h1>Service Operations</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {% if category == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                        <i class="fa-solid {% if category == 'error' %}fa-triangle-exclamation{% else %}fa-check-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h3 style="margin-top: 0; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 15px; color: #f1f5f9;">1. Retrieve Booking</h3>
+            <form action="/manage_bookings" method="POST" class="search-row">
+                <input type="hidden" name="action" value="search">
+                <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                    <label>Enter Booking ID</label>
+                    <input type="text" name="search_id" placeholder="e.g., 7 or #B-7" required>
+                </div>
+                <button type="submit" class="btn"><i class="fa-solid fa-magnifying-glass"></i> Verify & Open</button>
+            </form>
+        </div>
+
+        {% if booking %}
+        <div class="card" style="border-top: 4px solid #f59e0b;">
+            <h3 style="margin-top: 0; color: #f59e0b;">2. Final Service & Delivery Report</h3>
+            
+            <div class="booking-summary">
+                <div class="summary-item"><span>Customer Name:</span> <strong>{{ booking.username }}</strong></div>
+                <div class="summary-item"><span>Vehicle Model:</span> <strong>{{ booking.vehicle_model }}</strong></div>
+                <div class="summary-item"><span>Requested Services:</span> <strong>{{ booking.service_type }}</strong></div>
+            </div>
+
+            <form action="/manage_bookings" method="POST">
+                <input type="hidden" name="action" value="submit_report">
+                <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                <input type="hidden" name="username" value="{{ booking.username }}">
+
+                <div class="form-group">
+                    <label>Vehicle Condition / Diagnosis</label>
+                    <textarea name="vehicle_problem" rows="3" placeholder="e.g., Brake pads significantly worn, engine oil sludge detected." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Repairs & Actions Taken</label>
+                    <textarea name="repair_done" rows="3" placeholder="e.g., Replaced front brake pads, flushed and replaced engine oil." required></textarea>
+                </div>
+
+                <div class="search-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Final Total Amount (₹)</label>
+                        <input type="number" name="final_cost" value="{{ booking.total_price }}" required>
+                    </div>
+
+                    <div class="form-group" style="flex: 1;">
+                        <label>Vehicle Delivery Date & Time</label>
+                        <input type="datetime-local" name="delivery_time" id="delivery_time" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; margin-top: 15px;"><i class="fa-solid fa-paper-plane"></i> Submit & Notify Customer</button>
+            </form>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        // Prevent past dates for delivery
+        const deliveryInput = document.getElementById('delivery_time');
+        if (deliveryInput) {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            deliveryInput.setAttribute('min', now.toISOString().slice(0, 16));
+        }
+    </script>
+</body>
+</html>

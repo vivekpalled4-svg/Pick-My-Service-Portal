@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Services - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+        
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: #0f172a; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background: rgba(255,255,255,0.04); border-right: 1px solid rgba(255,255,255,0.08); padding: 20px 0; display: flex; flex-direction: column; z-index: 10; backdrop-filter: blur(10px); }
+        .logo-section { padding: 0 20px 20px; font-size: 22px; font-weight: 900; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .logo-section i { color: #f59e0b; font-size: 26px; }
+        .admin-badge { background: #ef4444; color: white; font-size: 11px; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-item { padding: 12px 25px; color: #94a3b8; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; position: relative; transition: 0.3s; margin: 2px 10px; border-radius: 10px; }
+        .nav-item i { width: 20px; text-align: center; font-size: 18px; }
+        .nav-item:hover, .nav-item.active { background: rgba(245,158,11,0.1); color: #f59e0b; }
+        .nav-item.active { background: #f59e0b; color: #0f172a; }
+        .nav-item.active i { color: #0f172a; }
+        .logout { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); color: #ef4444; border-radius: 0; margin: auto 0 0 0; padding: 20px 25px; }
+        .logout:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 30px; }
+
+        .content-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+        .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); backdrop-filter: blur(10px); }
+        .card h2 { margin-top: 0; font-size: 18px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 15px; margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 700; margin-bottom: 10px; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        input, textarea { width: 100%; padding: 14px 18px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; font-family: 'Poppins'; outline: none; box-sizing: border-box; transition: 0.3s; }
+        input:focus, textarea:focus { border-color: #f59e0b; background: rgba(0,0,0,0.4); }
+        
+        .btn-submit { width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border: none; padding: 14px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.3s; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 15px rgba(245,158,11,0.3); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,158,11,0.5); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { font-weight: 700; color: #64748b; border-bottom: 2px solid rgba(255,255,255,0.08); padding-bottom: 15px; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        td { padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 600; color: #cbd5e1; font-size: 14px; }
+        
+        .price-tag { background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 6px 12px; border-radius: 8px; font-weight: 800; border: 1px solid rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-section"><i class="fa-solid fa-car-side"></i> PMS <span class="admin-badge">Admin</span></div>
+        <a href="/admin_dashboard" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+        <a href="/manage_bookings" class="nav-item"><i class="fa-solid fa-clipboard-list"></i> Manage Bookings</a>
+        <a href="/manage_pickup" class="nav-item"><i class="fa-solid fa-truck-pickup"></i> Manage Pickup</a>
+        <a href="/admin_services" class="nav-item active"><i class="fa-solid fa-wrench"></i> Service Types</a>
+        <a href="/customer_history" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Customer History</a>
+        <a href="/admin_users" class="nav-item"><i class="fa-solid fa-users"></i> Manage Users</a>
+        <a href="/admin_feedback" class="nav-item"><i class="fa-solid fa-comments"></i> User Feedback</a>
+        <a href="/logout" class="nav-item logout"><i class="fa-solid fa-power-off"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+        <h1>Manage Service Catalog</h1>
+
+        <div class="content-grid">
+            <div class="card">
+                <h2><i class="fa-solid fa-plus-circle" style="color: #f59e0b;"></i> New Service</h2>
+                <form action="/add_service" method="POST">
+                    <div class="form-group">
+                        <label>Service Title</label>
+                        <input type="text" name="service_name" placeholder="e.g. Full Synthetic Oil Change" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Base Cost (₹)</label>
+                        <input type="number" name="estimated_cost" placeholder="e.g. 1200" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Service Description</label>
+                        <textarea name="description" rows="4" placeholder="Brief details about what is included..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Add to Catalog</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-list-check" style="color: #f59e0b;"></i> Active Service Menu</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th>Service Type</th>
+                            <th>Description</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in services %}
+                        <tr>
+                            <td style="color: #94a3b8; font-family: monospace;">#{{ s.service_id }}</td>
+                            <td style="color: #fff; font-weight: 800;">{{ s.service_name }}</td>
+                            <td style="color: #94a3b8; font-size: 13px; line-height: 1.5;">{{ s.description }}</td>
+                            <td><span class="price-tag">₹{{ s.estimated_cost }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #64748b; padding: 50px;">
+                                <i class="fa-solid fa-tools" style="font-size: 40px; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                                Your service catalog is empty.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

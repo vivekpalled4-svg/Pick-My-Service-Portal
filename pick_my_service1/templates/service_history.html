@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service History - Pick My Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+        
+        body { margin: 0; font-family: 'Poppins', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+
+        /* --- HEADER --- */
+        .header { background-color: #0f172a; background-image: url("{{ url_for('static', filename='header_bg.jpg') }}"); background-size: cover; background-position: center; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+        .logo-text { font-size: 24px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 10px;}
+        .logo-text i { color: #f59e0b; font-size: 28px; }
+        .customer-pill { background-color: #f59e0b; color: #0f172a; font-size: 14px; font-weight: 700; padding: 5px 15px; border-radius: 20px; margin-top: 5px; display: inline-block; }
+        .header-icons { display: flex; align-items: center; gap: 20px; font-size: 20px; }
+        .profile-icon { font-size: 30px; cursor: pointer; }
+
+        /* --- MAIN LAYOUT --- */
+        .main-container { display: flex; padding: 20px 40px; gap: 30px; max-width: 1300px; margin: 0 auto; }
+
+        .sidebar { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); width: 250px; border-radius: 20px; padding: 20px 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); height: fit-content; }
+        .nav-item { display: flex; align-items: center; gap: 15px; padding: 12px 20px; color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 10px; margin-bottom: 5px; transition: 0.3s; }
+        .nav-item i { font-size: 18px; width: 20px; text-align: center; }
+        .nav-item:hover { background-color: rgba(245,158,11,0.08); color: #f59e0b; }
+        .nav-item.active { background-color: #f59e0b; color: #0f172a; }
+        .nav-item.logout { color: #ef4444; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; border-radius: 0; }
+
+        .content { flex: 1; }
+        .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid rgba(255,255,255,0.08); color: #64748b; font-size: 12px; text-transform: uppercase; font-weight: 700; }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; vertical-align: middle; color: #cbd5e1; }
+
+        .detail-text { font-size: 12px; color: #94a3b8; margin-top: 4px; display: block; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div>
+            <div class="logo-text"><i class="fa-solid fa-car-side"></i> Pick My Service</div>
+            <div class="customer-pill">Customer Dashboard</div>
+        </div>
+        <div class="header-icons">
+            <i class="fa-solid fa-circle-user profile-icon"></i>
+            <span style="font-size: 16px; font-weight: 600;">{{ session.get('username', 'User') }}</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/book" class="nav-item"><i class="fa-solid fa-calendar-check"></i> Book Service</a>
+            <a href="/pickup_history" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Pickup Details</a>
+            <a href="/my_bookings" class="nav-item"><i class="fa-solid fa-clipboard-list"></i> My Bookings</a>
+            <a href="/profile" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="/service_history" class="nav-item active"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+            <a href="/payments" class="nav-item"><i class="fa-solid fa-credit-card"></i> Payments</a>
+            <a href="/track_shop" class="nav-item"><i class="fa-solid fa-map-location-dot"></i> Track Shop</a>
+            <a href="javascript:void(0)" class="nav-item" onclick="this.innerHTML='099808 45848'"><i class="fa-solid fa-envelope"></i> Contact Us</a>
+            <a href="/logout" class="nav-item logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="card">
+                <h2 style="margin:0; color: #f1f5f9;"><i class="fa-solid fa-clock-rotate-left" style="color: #f59e0b;"></i> My Service History</h2>
+                <p style="color:#94a3b8; font-size: 14px; margin-bottom: 25px;">A history of your completed services and repairs.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Vehicle</th>
+                            <th>Service Completed</th>
+                            <th>Final Bill</th>
+                            <th>Date Delivered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if history %}
+                            {% for h in history %}
+                            <tr>
+                                <td>
+                                    <strong style="color:#f1f5f9;">#B-{{ h.id }}</strong>
+                                </td>
+                                <td>
+                                    <strong style="color:#f1f5f9;">{{ h.vehicle_model }}</strong>
+                                </td>
+                                <td style="color:#cbd5e1;">{{ h.service_type }}</td>
+                                <td>
+                                    <strong style="color: #10b981; font-size: 16px;">₹{{ h.final_amount }}</strong>
+                                </td>
+                                <td style="color: #94a3b8;">{{ h.delivery_time }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                    <i class="fa-solid fa-folder-open" style="font-size: 30px; margin-bottom: 10px; color: #64748b;"></i><br>
+                                    You have no completed services yet.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

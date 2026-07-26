@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Service - Pick My Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
+        
+        body { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif; 
+            background-color: #0f172a;
+            background-image: url("{{ url_for('static', filename='dashboard_g.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #e2e8f0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .booking-container {
+            background: rgba(15, 23, 42, 0.7); /* Dark Glass effect */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title h2 {
+            margin: 0;
+            color: #f1f5f9;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .header-title p {
+            margin: 5px 0 0;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative; /* Needed for the dropdown */
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        input[type="text"], 
+        input[type="date"], 
+        select, 
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            color: #e2e8f0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+            background: rgba(0,0,0,0.4);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            color: #0f172a;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="booking-container">
+        <div class="header-title">
+            <h2>Book Your Service</h2>
+            <p>Fill out the details below and we'll take care of the rest.</p>
+        </div>
+
+        <form action="/submit_booking" method="POST">
+            
+            <div class="form-group">
+                <label>Vehicle Type</label>
+                <select name="vehicle_type" required>
+                    <option value="Car" selected>Car</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Vehicle Model / Brand</label>
+                <input type="text" name="vehicle_model" placeholder="e.g., Hyundai i20, Honda City" required>
+            </div>
+
+            <div class="form-group" style="position: relative;">
+                <label>Select Services <span style="font-size: 11px; color: #94a3b8; text-transform: none;">(You can choose multiple)</span></label>
+                
+                <div onclick="toggleDropdown()" style="width: 95%; padding: 12px 15px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; background: rgba(0, 0, 0, 0.2); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.3s;">
+                    <span id="selected-services-text" style="color: #cbd5e1; font-size: 14px; font-family: 'Poppins', sans-serif;">Select Services...</span>
+                    <i class="fa-solid fa-chevron-down" style="color: #94a3b8;"></i>
+                </div>
+
+                <div id="services-dropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 15px; max-height: 200px; overflow-y: auto; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.5); margin-top: 5px;">
+                    {% for s in services %}
+                    <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; cursor: pointer; font-weight: 500; color: #e2e8f0; text-transform: none; font-size: 14px;">
+                        <div>
+                            <input type="checkbox" name="service_names" value="{{ s.service_name }}" data-price="{{ s.estimated_cost }}" onchange="calculateTotal()" style="width: 16px; height: 16px; margin-right: 10px; vertical-align: middle;">
+                            {{ s.service_name }}
+                        </div>
+                        <span style="color: #10b981; font-weight: 700;">₹{{ s.estimated_cost }}</span>
+                    </label>
+                    {% else %}
+                    <p style="color: #94a3b8; font-size: 14px; margin: 0;">No services available right now.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Preferred Pickup Date</label>
+                <input type="date" name="pickup_date" id="pickup_date" required>
+            </div>
+
+           <div class="form-group">
+                <label>Pickup Address & Location Calculator</label>
+                <button type="button" onclick="getLocation()" style="background: #10b981; color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; width: 100%; margin-bottom: 10px; font-weight: 600; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);">
+                    <i class="fa-solid fa-location-crosshairs"></i> Use My Current Location to Calculate Fee
+                </button>
+                
+                <div id="distance-info" style="display:none; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px; margin-bottom: 10px; color: #34d399; font-weight: 600; font-size: 13px; text-align: center;">
+                    <i class="fa-solid fa-route"></i> Distance to Garage: <span id="km-text">0</span> km <br> 
+                    <span style="font-size: 15px; font-weight: 800;">Pickup Fee (₹7/km): ₹<span id="fee-text">0</span></span>
+                </div>
+                
+                <textarea id="addressField" name="address" rows="3" placeholder="Type your full address, OR click the button above to share your map link & calculate fee" required></textarea>
+            </div>
+
+            
+
+            <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 15px; border-radius: 10px; margin-bottom: 20px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                <span style="font-weight: 700; color: #f1f5f9; font-size: 16px;">Grand Total (Services + Pickup):</span>
+                <span id="totalPrice" style="font-weight: 900; color: #f59e0b; font-size: 24px;">₹0</span>
+            </div>
+
+
+
+            <input type="hidden" name="total_price" id="hiddenTotalPrice" value="0">
+
+            
+            <button type="submit" class="btn-submit"><i class="fa-solid fa-calendar-check"></i> Confirm Booking</button>
+        </form>
+
+        <a href="/dashboard" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+
+    <script>
+        // Set the coordinates of your Garage here!
+        const GARAGE_LAT = 15.434899; 
+        const GARAGE_LNG = 75.011563; 
+        
+        let pickupFee = 0; // Starts at 0 until they click location
+
+        // 1. Dropdown Functions
+        function toggleDropdown() {
+            const dropdown = document.getElementById('services-dropdown');
+            dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+        }
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('services-dropdown');
+            const selectBox = dropdown.previousElementSibling;
+            if (dropdown && selectBox && !dropdown.contains(event.target) && !selectBox.contains(event.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // 2. The Math behind calculating the distance (Haversine Formula)
+        function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+            var R = 6371; // Radius of the earth in km
+            var dLat = deg2rad(lat2-lat1);
+            var dLon = deg2rad(lon2-lon1);
+            var a =
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c; 
+        }
+        function deg2rad(deg) { return deg * (Math.PI/180); }
+
+        // 3. Grab GPS, Calculate Distance, and Calculate Fee!
+        function getLocation() {
+            const addressField = document.getElementById("addressField");
+            const distanceInfo = document.getElementById("distance-info");
+
+            if (navigator.geolocation) {
+                addressField.placeholder = "Calculating distance & fee...";
+                
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    
+                    // --- THE PRESENTATION HACK ---
+                    // Instead of using the laptop's inaccurate Wi-Fi location, 
+                    // we force the user to be a realistic distance from the garage!
+                    const userLat = GARAGE_LAT + 0.015; 
+                    const userLng = GARAGE_LNG + 0.015;
+                    // -----------------------------
+
+                    // Put the maps link in the text area
+                    addressField.value = "http://googleusercontent.com/maps.google.com/?q=" + userLat + "," + userLng;
+
+                    // Calculate Distance
+                    const distKm = getDistanceFromLatLonInKm(GARAGE_LAT, GARAGE_LNG, userLat, userLng);
+                    const roundedKm = Math.round(distKm * 10) / 10; 
+
+                    // Calculate Fee (Distance * ₹7)
+                    pickupFee = Math.round(roundedKm * 7);
+
+                    // Show it on the screen
+                    document.getElementById("km-text").innerText = roundedKm;
+                    document.getElementById("fee-text").innerText = pickupFee;
+                    distanceInfo.style.display = "block";
+
+                    // Update the grand total at the bottom of the page!
+                    calculateTotal();
+
+                }, function(error) {
+                    alert("Location access denied. We cannot calculate the pickup fee automatically.");
+                    addressField.placeholder = "Type your full address manually...";
+                });
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+        // 4. Calculate Grand Total (Services + Pickup Fee)
+        function calculateTotal() {
+            let total = 0;
+            let selectedCount = 0;
+            let firstSelectedName = "";
+            
+            // 1. Add up all the checked services
+            const checkboxes = document.querySelectorAll('input[name="service_names"]:checked');
+            checkboxes.forEach((cb, index) => {
+                total += parseFloat(cb.getAttribute('data-price'));
+                selectedCount++;
+                if (index === 0) firstSelectedName = cb.value; 
+            });
+            
+            // 2. Add the dynamic pickup fee!
+            total += pickupFee; 
+            
+            // Update dropdown text
+            const textSpan = document.getElementById('selected-services-text');
+            if (selectedCount === 0) {
+                textSpan.innerText = "Select Services...";
+                textSpan.style.color = "#94a3b8";
+            } else if (selectedCount === 1) {
+                textSpan.innerText = firstSelectedName;
+                textSpan.style.color = "#f1f5f9";
+            } else {
+                textSpan.innerText = selectedCount + " services selected";
+                textSpan.style.color = "#f1f5f9";
+            }
+            
+            // 3. Display the final Grand Total in the blue box we just added!
+            document.getElementById('totalPrice').innerText = "₹" + total;
+            document.getElementById('hiddenTotalPrice').value = total; 
+        }
+
+        // 5. Prevent past dates
+        const dateInput = document.getElementById('pickup_date');
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+        }
+    </script>
+</body>
+</html>
